@@ -1,36 +1,42 @@
-import { ApiError } from "@/utils/error";
-import { Request, Response } from "express";
 import AppDataSrc from "@/config/db.conf";
+import { currentUser } from "@/middleware/verifyToken";
+import { Room } from "@/models/room";
 import { Story } from "@/models/story";
-import { extractJwt } from "@/utils/token";
-import { JwtPayload } from "jsonwebtoken";
-
-const storyRepo = AppDataSrc.getRepository(Story);
+import { canFacilitate, syncRoomStatus } from "@/services/room.service";
+import { ApiError } from "@/utils/error";
+import { requireRoomId, requireText } from "@/utils/validate";
+import { Request, Response } from "express";
 
 export async function createStory(req: Request, res: Response) {
-    try {
-        const { id, title, description } = req.body;
-        if (!id || !title || !description) {
-            throw new ApiError(400, "Missing mandatory fields", "Required request body parameters are missing");
+    const id = requireText(req.body?.id, "Ticket number", 20);
+    const title = requireText(req.body?.title, "Title", 255);
+    const description = requireText(req.body?.description, "Description");
+    const roomId = req.body.roomId == null ? null : requireRoomId(req.body.roomId);
+    const user = currentUser(res);
+
+    const responseData = await AppDataSrc.transaction(async (manager) => {
+        if (roomId !== null) {
+            const room = await manager.findOneBy(Room, { id: roomId });
+            if (!room) {
+                throw new ApiError(404, "Room not found", "The requested room does not exist");
+            }
+            if (!canFacilitate(user, room)) {
+                throw new ApiError(403, "Only the room owner can add stories", "You do not manage this room");
+            }
         }
-        const isStoryExists: Story | null = await storyRepo.findOne({ where: { id } });
-        if (isStoryExists) {
-            throw new ApiError(409, "Story already exists", "The requested user story has been entered in db");
+        if (await manager.existsBy(Story, { id })) {
+            throw new ApiError(409, "Story already exists", "A story with this ticket number is already created");
         }
 
-        const authHeader = req.headers.authorization;
-        const token = authHeader!.split(" ")[1];
-        const tokenData = extractJwt(token) as JwtPayload;
-        const createdBy = tokenData?.email;
-
-        const userStory: Story = storyRepo.create({ id, title, description, status: "TODO", createdBy });
-        const responseData = await storyRepo.save(userStory);
-
-        res.status(201).json({ status: "success", msg: "User story created successfully", data: responseData });
-    } catch (error) {
-        if (error instanceof ApiError) {
-            return res.status(error.statusCode).json({ status: "failure", msg: error.message, data: error });
+        const story = await manager.save(
+            Story,
+            manager.create(Story, { id, title, description, roomId, status: "TODO", createdBy: user.email })
+        );
+        if (roomId !== null) {
+            await syncRoomStatus(roomId, manager);
         }
-        res.status(500).json({status: 'failure', msg: 'Internal Server Error', data: error})
-    }
+        return story;
+    });
+
+    res.status(201).json({ status: "success", msg: "User story created successfully", data: responseData });
 }

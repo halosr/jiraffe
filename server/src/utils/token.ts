@@ -24,7 +24,3 @@ export function verifyJwt(token: string): AuthUser {
         throw new ApiError(401, "Invalid session token", "The session token is invalid");
     }
 }
-
-export function extractJwt(token: string): AuthUser {
-    return verifyJwt(token);
-}
