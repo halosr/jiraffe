@@ -1,39 +1,36 @@
 import AppDataSrc from "@/config/db.conf";
+import env from "@/config/env";
 import { User } from "@/models/user";
 import { ApiError } from "@/utils/error";
+import { requireText } from "@/utils/validate";
 import bcrypt from "bcrypt";
 import { Request, Response } from "express";
 
-const userRepo = AppDataSrc.getRepository(User);
-
 export async function registerUser(req: Request, res: Response) {
-    try {
-        const { name, email, password, role, createdBy } = req.body;
-
-        if (!name || !email || !password) {
-            throw new ApiError(400, "Missing required body parameters", "Required fields missing in the request body");
-        }
-
-        const isUserExist = await userRepo.findOne({ where: { email } });
-        if (isUserExist) {
-            throw new ApiError(409, "User already exists", "This user is already registered on our database");
-        }
-
-        const saltRounds: number = Number(process.env.PASSWORD_SALT);
-        const passwordHash = await bcrypt.hash(password, saltRounds);
-        const newUser: User = userRepo.create({
-            name,
-            email,
-            password: passwordHash,
-            role: role || "ADMIN",
-            createdBy: createdBy || "SUPER_USER",
-        });
-        const {password: _, ...responseData} = await userRepo.save(newUser);
-        res.status(201).json({ status: "success", msg: "user registered successfully", data: responseData });
-    } catch (error) {
-        if (error instanceof ApiError) {
-            return res.status(error.statusCode).json({ status: "failure", msg: error.message, data: error });
-        }
-        res.status(500).json({status: 'failure', msg: 'Internal Server Error', data: error})
+    const name = requireText(req.body?.name, "Name", 100);
+    // rooms.created_by and stories.created_by hold at most 150 characters
+    const email = requireText(req.body?.email, "Email", 150);
+    const { password } = req.body;
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+        throw new ApiError(400, "Enter a valid email address", "The email address is malformed");
     }
+    if (typeof password !== "string" || password.length < 8) {
+        throw new ApiError(400, "Password must be at least 8 characters", "The password is missing or too short");
+    }
+
+    const userRepo = AppDataSrc.getRepository(User);
+    if (await userRepo.existsBy({ email })) {
+        throw new ApiError(409, "User already exists", "This user is already registered on our database");
+    }
+
+    // This endpoint is public, so the role is never taken from the request.
+    const newUser = userRepo.create({
+        name,
+        email,
+        password: await bcrypt.hash(password, env.saltRounds),
+        role: "USER",
+        createdBy: email,
+    });
+    const { password: _, ...responseData } = await userRepo.save(newUser);
+    res.status(201).json({ status: "success", msg: "User registered successfully", data: responseData });
 }
