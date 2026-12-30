@@ -2,11 +2,12 @@
     "name": "jiraffe-server",
     "version": "1.0.0",
     "description": "backend repo for jiraffe app",
-    "main": "dist/server.ts",
+    "main": "dist/server.js",
     "scripts": {
         "dev": "ts-node-dev -r tsconfig-paths/register src/server.ts",
         "build": "tsc",
-        "start": "node -r tsconfig-paths/register dist/server.js"
+        "start": "TS_NODE_BASEURL=./dist node -r tsconfig-paths/register dist/server.js",
+        "db:schema": "psql -h localhost -U postgres -d jiraffe -f db/schema.sql"
     },
     "author": "Subhakanta Roul <papu.roul99@gmail.com>",
     "license": "ISC",
