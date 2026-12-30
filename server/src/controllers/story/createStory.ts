@@ -3,6 +3,7 @@ import { currentUser } from "@/middleware/verifyToken";
 import { Room } from "@/models/room";
 import { Story } from "@/models/story";
 import { canFacilitate, syncRoomStatus } from "@/services/room.service";
+import { publishRoom } from "@/sockets/publish";
 import { ApiError } from "@/utils/error";
 import { requireRoomId, requireText } from "@/utils/validate";
 import { Request, Response } from "express";
@@ -38,5 +39,8 @@ export async function createStory(req: Request, res: Response) {
         return story;
     });
 
+    if (roomId !== null) {
+        await publishRoom(roomId);
+    }
     res.status(201).json({ status: "success", msg: "User story created successfully", data: responseData });
 }
