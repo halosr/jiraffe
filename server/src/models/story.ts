@@ -11,11 +11,20 @@ export class Story {
     @Column()
     description!: string;
 
-    @Column({ name: "room_id" })
-    roomId!: number;
+    // pg returns bigint columns as strings, so convert them back to numbers
+    @Column({
+        name: "room_id",
+        type: "bigint",
+        nullable: true,
+        transformer: {
+            to: (value: number | null) => value,
+            from: (value: string | null) => (value === null ? null : Number(value)),
+        },
+    })
+    roomId!: number | null;
 
-    @Column()
-    estimate!: number;
+    @Column({ type: "integer", nullable: true })
+    estimate!: number | null;
 
     @Column()
     status!: string;

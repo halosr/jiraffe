@@ -2,11 +2,14 @@
     "name": "jiraffe-server",
     "version": "1.0.0",
     "description": "backend repo for jiraffe app",
-    "main": "dist/server.ts",
+    "main": "dist/server.js",
     "scripts": {
         "dev": "ts-node-dev -r tsconfig-paths/register src/server.ts",
         "build": "tsc",
-        "start": "node -r tsconfig-paths/register dist/server.js"
+        "start": "TS_NODE_BASEURL=./dist node -r tsconfig-paths/register dist/server.js",
+        "typecheck": "tsc -p tsconfig.test.json",
+        "test": "TS_NODE_PROJECT=tsconfig.test.json node --require ts-node/register/transpile-only --require tsconfig-paths/register --test --test-timeout=30000 test/api.test.ts test/sockets.test.ts",
+        "db:schema": "psql -h localhost -U postgres -d jiraffe -f db/schema.sql"
     },
     "author": "Subhakanta Roul <papu.roul99@gmail.com>",
     "license": "ISC",
@@ -27,6 +30,9 @@
         "@types/express": "^5.0.3",
         "@types/jsonwebtoken": "^9.0.10",
         "@types/node": "^24.3.0",
+        "@types/pg": "^8.23.1",
+        "socket.io-client": "^4.8.4",
+        "ts-node": "^10.9.2",
         "ts-node-dev": "^2.0.0",
         "tsconfig-paths": "^4.2.0",
         "typescript": "^5.9.2"

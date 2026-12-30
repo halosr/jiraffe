@@ -14,17 +14,29 @@ import {
   useTheme
 } from '@mui/material';
 import { useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { Link } from 'react-router-dom';
+import useProfile from '@hooks/useProfile';
+import { logoutUser } from '@store/actions/profile.action';
+import type { AppDispatch } from '@store/store';
 
-const pages = [
+const memberPages = [
   { label: 'Dashboard', path: '/dashboard' },
   { label: 'Create', path: '/create' },
   { label: 'Rooms', path: '/rooms' },
 ];
 
+const guestPages = [
+  { label: 'Login', path: '/login' },
+  { label: 'Register', path: '/register' },
+];
+
 function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const theme = useTheme();
+  const dispatch = useDispatch<AppDispatch>();
+  const { isLoggedIn, name } = useProfile();
+  const pages = isLoggedIn ? memberPages : guestPages;
 
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
@@ -44,16 +56,21 @@ function Navbar() {
 
             <Box sx={{ marginLeft: 'auto' }}>
               {isMobile ? (
-                <IconButton color="inherit" onClick={() => toggleDrawer(true)}>
+                <IconButton color="inherit" aria-label="Open menu" onClick={() => toggleDrawer(true)}>
                   <MenuIcon />
                 </IconButton>
               ) : (
                 <>
                   {pages.map((page) => (
-                    <Button component={Link} to={page.path} color="inherit">
+                    <Button key={page.path} component={Link} to={page.path} color="inherit">
                       {page.label}
                     </Button>
                   ))}
+                  {isLoggedIn && (
+                    <Button color="inherit" onClick={() => dispatch(logoutUser())} title={`Logged in as ${name}`}>
+                      Logout
+                    </Button>
+                  )}
                 </>
               )}
             </Box>
@@ -74,9 +91,9 @@ function Navbar() {
       >
         <Box sx={{ width: 200 }} role="presentation" onClick={() => toggleDrawer(false)}>
           <List>
-            {pages.map((page, index) => (
+            {pages.map((page) => (
               <ListItemButton
-                key={index}
+                key={page.path}
                 component={Link}
                 to={page.path}
                 onClick={() => toggleDrawer(false)}
@@ -85,6 +102,11 @@ function Navbar() {
                 <ListItemText primary={page.label} />
               </ListItemButton>
             ))}
+            {isLoggedIn && (
+              <ListItemButton onClick={() => dispatch(logoutUser())}>
+                <ListItemText primary="Logout" />
+              </ListItemButton>
+            )}
           </List>
         </Box>
       </Drawer>
