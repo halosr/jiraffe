@@ -1,10 +1,11 @@
-import { Box } from "@mui/material";
-import type { FC, ReactNode } from "react";
-import DashboardSidebar from "@/components/sidebars/DashboardSidebar";
+import DashboardSidebar from '@/components/sidebars/DashboardSidebar';
+import { Paper } from '@mui/material';
 
-const Sidebar: FC<{children?: ReactNode}> = () => {
-    return <Box sx={(theme) => ({backgroundColor: theme.palette.primary.main})}>
-        <DashboardSidebar />
-    </Box>
-}
+const Sidebar = () => {
+    return (
+        <Paper>
+            <DashboardSidebar />
+        </Paper>
+    );
+};
 export default Sidebar;
