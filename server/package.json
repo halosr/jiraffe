@@ -9,7 +9,9 @@
         "start": "TS_NODE_BASEURL=./dist node -r tsconfig-paths/register dist/server.js",
         "typecheck": "tsc -p tsconfig.test.json",
         "test": "TS_NODE_PROJECT=tsconfig.test.json node --require ts-node/register/transpile-only --require tsconfig-paths/register --test --test-timeout=30000 test/api.test.ts test/sockets.test.ts",
-        "db:schema": "psql -h localhost -U postgres -d jiraffe -f db/schema.sql"
+        "db:schema": "psql -h localhost -U postgres -d jiraffe -f db/schema.sql",
+        "db:demo": "psql -h localhost -U postgres -d jiraffe -f db/demo-data.sql",
+        "db:demo:remove": "psql -h localhost -U postgres -d jiraffe -f db/remove-demo-data.sql"
     },
     "author": "Subhakanta Roul <papu.roul99@gmail.com>",
     "license": "ISC",

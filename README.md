@@ -37,6 +37,9 @@ You need Node.js 20.14+ and PostgreSQL 13+.
     npm run dev
     ```
 
+To try the dashboard with sample data, register a user and run `npm run db:demo` in `server`. It adds rooms and stories
+named `DEMO-...` to the `jiraffe` database. `npm run db:demo:remove` takes them out again.
+
 ## How a session works
 
 1. Create a room with a ticket number, title and description. The room is named after the ticket, which becomes its first story.
