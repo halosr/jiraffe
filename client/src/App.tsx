@@ -7,7 +7,7 @@ import theme from '@/theme/theme';
 import GuestRoute from '@/components/routes/GuestRoute';
 import ProtectedRoute from '@/components/routes/ProtectedRoute';
 import Dashboard from '@/pages/dashboard/Dashboard';
-import Create from '@/pages/create/Create';
+import CreateRoom from '@/pages/createroom/CreateRoom';
 import Rooms from '@/pages/rooms/Rooms';
 import Login from '@/pages/login/login';
 import Register from '@/pages/register/Register';
@@ -26,7 +26,7 @@ function App() {
                         </Route>
                         <Route element={<ProtectedRoute />}>
                             <Route path="/dashboard" element={<Dashboard />} />
-                            <Route path="/create" element={<Create />} />
+                            <Route path="/create" element={<CreateRoom />} />
                             <Route path="/rooms" element={<Rooms />} />
                             <Route path="/rooms/:id" element={<Board />} />
                         </Route>
