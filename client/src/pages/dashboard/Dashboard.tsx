@@ -2,7 +2,11 @@ import { getRooms } from '@/api/room.api';
 import { getStories } from '@/api/story.api';
 import useFetch from '@/hooks/useFetch';
 import useProfile from '@/hooks/useProfile';
-import type { Room, Story } from '@/types';
+import { ESTIMATIONS, type Room, type Story } from '@/types';
+import { countByStatus, getEstimateDistribution, getWeeklyPoints } from '@/utils/chart.utils';
+import ChartCard from '@components/charts/ChartCard';
+import ColumnChart from '@components/charts/ColumnChart';
+import StatusBars from '@components/charts/StatusBars';
 import CustomTable from '@components/customtable/CustomTable';
 import Sidebar from '@components/sidebars/Sidebar';
 import StatCard from '@components/statcard/StatCard';
@@ -11,7 +15,7 @@ import Title from '@components/title/Title';
 import { Alert, Box, Container, Link, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 
-const ROWS = 5;
+const WEEKS = 8;
 
 const loadDashboard = async () => {
     const [rooms, stories] = await Promise.all([getRooms(), getStories()]);
@@ -51,6 +55,37 @@ const Dashboard = () => {
                 <StatCard value={show(estimated.length)} label="stories estimated" />
                 <StatCard value={show(points)} label="points" />
             </Box>
+            {data && (
+                <Box
+                    sx={{
+                        display: 'grid',
+                        gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' },
+                        gap: 2,
+                        marginBottom: 3,
+                    }}
+                >
+                    <ChartCard title="Progress" subtitle="Rooms and stories by status">
+                        <StatusBars
+                            rows={[
+                                { label: 'Rooms', counts: countByStatus(rooms) },
+                                { label: 'Stories', counts: countByStatus(stories) },
+                            ]}
+                        />
+                    </ChartCard>
+                    <ChartCard title="Estimates" subtitle="Stories per card">
+                        <ColumnChart
+                            data={getEstimateDistribution(stories, ESTIMATIONS)}
+                            emptyMessage="No estimates yet. They appear here once saved on a board."
+                        />
+                    </ChartCard>
+                    <ChartCard title="Points per week" subtitle={`Last ${WEEKS} weeks, by when the estimate was saved`}>
+                        <ColumnChart
+                            data={getWeeklyPoints(stories, WEEKS)}
+                            emptyMessage={`No points estimated in the last ${WEEKS} weeks.`}
+                        />
+                    </ChartCard>
+                </Box>
+            )}
             <Box
                 sx={{
                     display: 'grid',
@@ -78,7 +113,8 @@ const Dashboard = () => {
                                 { header: 'Status', render: (room) => <StatusChip status={room.status} /> },
                                 { header: 'Owner', render: (room) => room.createdBy },
                             ]}
-                            data={activeRooms.slice(0, ROWS)}
+                            data={activeRooms}
+                            initialRowsPerPage={5}
                             getKey={(room) => room.id}
                             isLoading={isLoading}
                             emptyMessage="No active rooms. Create one to start estimating."
@@ -100,7 +136,8 @@ const Dashboard = () => {
                                 { header: 'Title', render: (story) => story.title },
                                 { header: 'Status', render: (story) => <StatusChip status={story.status} /> },
                             ]}
-                            data={waiting.slice(0, ROWS)}
+                            data={waiting}
+                            initialRowsPerPage={5}
                             getKey={(story) => story.id}
                             isLoading={isLoading}
                             emptyMessage="Every story has an estimate."

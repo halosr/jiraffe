@@ -1,3 +1,6 @@
+// Keep in step with DECK in server/src/sockets/session.ts
+export const ESTIMATIONS = [0, 1, 2, 3, 5, 8, 13, 21];
+
 export type Status = 'TODO' | 'IN_PROGRESS' | 'DONE';
 
 export interface Room {
@@ -16,6 +19,7 @@ export interface Story {
     estimate: number | null;
     status: Status;
     createdBy: string;
+    updatedAt: string;
 }
 
 export interface RoomDetails extends Room {
