@@ -40,6 +40,8 @@ const Rooms = () => {
                 <Alert severity="error">{error}</Alert>
             ) : (
                 <CustomTable<Room>
+                    // A new filter starts on its first page
+                    key={filter}
                     label="Rooms"
                     columns={[
                         { header: 'Room', render: (room) => room.name },

@@ -1,7 +1,5 @@
+import { ESTIMATIONS } from '@/types';
 import { ButtonBase, Paper, Typography } from '@mui/material';
-
-// Keep in step with DECK in server/src/sockets/session.ts
-const ESTIMATIONS = [0, 1, 2, 3, 5, 8, 13, 21];
 
 interface VotingCardsProps {
     label: string;

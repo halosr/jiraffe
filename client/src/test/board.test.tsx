@@ -9,7 +9,7 @@ import { makeToken, profile, renderApp } from './utils';
 vi.mock('@/hooks/useRoomSocket');
 
 const send = vi.fn();
-const story = { id: 'T-1', title: 'Login page', description: 'Build it', roomId: 7, estimate: null, createdBy: '' };
+const story = { id: 'T-1', title: 'Login page', description: 'Build it', roomId: 7, estimate: null, createdBy: '', updatedAt: '' };
 const room: RoomDetails = {
     id: 7,
     name: 'T-1',

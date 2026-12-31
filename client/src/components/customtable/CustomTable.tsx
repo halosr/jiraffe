@@ -6,10 +6,13 @@ import {
     TableCell,
     TableContainer,
     TableHead,
+    TablePagination,
     TableRow,
     Typography,
 } from '@mui/material';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+
+const ROWS_PER_PAGE_OPTIONS = [5, 10, 25];
 
 export interface Column<T> {
     header: string;
@@ -24,6 +27,8 @@ interface CustomTableProps<T> {
     isLoading?: boolean;
     emptyMessage?: string;
     isSelected?: (item: T) => boolean;
+    /** Rows on the first view. Page controls appear once there are more rows than this. */
+    initialRowsPerPage?: 5 | 10 | 25;
 }
 
 function CustomTable<T>({
@@ -34,45 +39,70 @@ function CustomTable<T>({
     isLoading = false,
     emptyMessage = 'Nothing here yet.',
     isSelected,
+    initialRowsPerPage = 10,
 }: CustomTableProps<T>) {
+    const [page, setPage] = useState(0);
+    const [rowsPerPage, setRowsPerPage] = useState<number>(initialRowsPerPage);
+
+    // The data can shrink while a later page is open
+    const lastPage = Math.max(0, Math.ceil(data.length / rowsPerPage) - 1);
+    const currentPage = Math.min(page, lastPage);
+    const visibleRows = data.slice(currentPage * rowsPerPage, (currentPage + 1) * rowsPerPage);
+
     return (
-        <TableContainer component={Paper} sx={{ width: '100%' }}>
-            <Table aria-label={label} aria-busy={isLoading}>
-                <TableHead>
-                    <TableRow>
-                        {columns.map(({ header }) => (
-                            <TableCell key={header}>{header}</TableCell>
-                        ))}
-                    </TableRow>
-                </TableHead>
-                <TableBody>
-                    {isLoading &&
-                        [1, 2, 3].map((row) => (
-                            <TableRow key={row}>
-                                <TableCell colSpan={columns.length}>
-                                    <Skeleton />
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    {!isLoading && data.length === 0 && (
+        <Paper sx={{ width: '100%', overflow: 'hidden' }}>
+            <TableContainer>
+                <Table aria-label={label} aria-busy={isLoading}>
+                    <TableHead>
                         <TableRow>
-                            <TableCell colSpan={columns.length}>
-                                <Typography color="text.secondary" align="center" sx={{ paddingBlock: 2 }}>
-                                    {emptyMessage}
-                                </Typography>
-                            </TableCell>
-                        </TableRow>
-                    )}
-                    {data.map((item) => (
-                        <TableRow key={getKey(item)} selected={isSelected?.(item)}>
-                            {columns.map(({ header, render }) => (
-                                <TableCell key={header}>{render(item)}</TableCell>
+                            {columns.map(({ header }) => (
+                                <TableCell key={header}>{header}</TableCell>
                             ))}
                         </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-        </TableContainer>
+                    </TableHead>
+                    <TableBody>
+                        {isLoading &&
+                            [1, 2, 3].map((row) => (
+                                <TableRow key={row}>
+                                    <TableCell colSpan={columns.length}>
+                                        <Skeleton />
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        {!isLoading && data.length === 0 && (
+                            <TableRow>
+                                <TableCell colSpan={columns.length}>
+                                    <Typography color="text.secondary" align="center" sx={{ paddingBlock: 2 }}>
+                                        {emptyMessage}
+                                    </Typography>
+                                </TableCell>
+                            </TableRow>
+                        )}
+                        {visibleRows.map((item) => (
+                            <TableRow key={getKey(item)} selected={isSelected?.(item)}>
+                                {columns.map(({ header, render }) => (
+                                    <TableCell key={header}>{render(item)}</TableCell>
+                                ))}
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </TableContainer>
+            {data.length > initialRowsPerPage && (
+                <TablePagination
+                    component="div"
+                    count={data.length}
+                    page={currentPage}
+                    onPageChange={(_, newPage) => setPage(newPage)}
+                    rowsPerPage={rowsPerPage}
+                    rowsPerPageOptions={ROWS_PER_PAGE_OPTIONS}
+                    onRowsPerPageChange={(event) => {
+                        setRowsPerPage(Number(event.target.value));
+                        setPage(0);
+                    }}
+                />
+            )}
+        </Paper>
     );
 }
 
